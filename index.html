@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hostel Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section class="login-container" id="loginPage">
+    <div class="login-card">
+      <form class="login-form" id="loginForm" onsubmit="login(event)">
+        <h2>Hostel Management</h2>
+        <p class="subtitle">Admin login portal</p>
+        <input type="text" id="username" placeholder="Enter Username" required />
+        <input type="password" id="password" placeholder="Enter Password" required />
+        <button type="submit">Login</button>
+        <p class="login-info">Username: admin<br />Password: 1234</p>
+      </form>
+
+      <form class="login-form student-login-form" id="studentLoginForm" onsubmit="studentLogin(event)">
+        <h2>Student Login</h2>
+        <p class="subtitle">Use your Student ID and phone number</p>
+        <input type="text" id="studentLoginId" placeholder="Student ID" required />
+        <input type="text" id="studentLoginPhone" placeholder="Phone Number" required />
+        <button type="submit">Student Login</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="dashboard hidden" id="dashboard">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>HOSTEL</h2>
+        <p>Management System</p>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()">
+        🌙 Dark
+      </button>
+
+      <ul>
+        <li class="active" data-section="dashboardSection" onclick="showSection('dashboardSection')">Dashboard</li>
+        <li data-section="studentSection" onclick="showSection('studentSection')">Students</li>
+        <li data-section="roomSection" onclick="showSection('roomSection')">Rooms</li>
+        <li data-section="paymentSection" onclick="showSection('paymentSection')">Payments</li>
+        <li data-section="reportsSection" onclick="showSection('reportsSection')">Reports</li>
+        <li data-section="studentDashboardSection" onclick="showSection('studentDashboardSection')">My Profile</li>
+        <li onclick="logout()">Logout</li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="welcomeTitle">Welcome, Admin</h1>
+          <p id="welcomeSubtitle">Manage hostel students, rooms, and payments</p>
+        </div>
+        <div class="date-pill" id="currentDate">Loading...</div>
+      </header>
+
+      <section class="main-section hidden" id="studentDashboardSection">
+        <h2>My Profile</h2>
+        <div class="panel">
+          <div id="studentProfileCard" class="student-profile-card"></div>
+        </div>
+      </section>
+
+      <section class="main-section" id="dashboardSection">
+        <h2>Dashboard</h2>
+        <div class="cards">
+          <div class="card">
+            <h3>Total Students</h3>
+            <p id="totalStudents">0</p>
+          </div>
+          <div class="card">
+            <h3>Available Rooms</h3>
+            <p id="availableRooms">0</p>
+          </div>
+          <div class="card">
+            <h3>Occupied Rooms</h3>
+            <p id="occupiedRooms">0</p>
+          </div>
+          <div class="card">
+            <h3>Total Revenue</h3>
+            <p id="totalRevenue">0</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel dashboard-panel">
+            <div class="panel-heading">
+              <h3>Occupancy Overview</h3>
+              <span class="panel-badge">Live</span>
+            </div>
+            <div class="chart-wrap">
+              <div class="pie-chart" id="occupancyChart">
+                <div class="pie-center">
+                  <strong id="occupancyCenterText">0%</strong>
+                  <span>Occupied</span>
+                </div>
+              </div>
+              <div class="chart-legend">
+                <div class="legend-item"><span class="legend-dot occupied"></span> Occupied Rooms <strong id="legendOccupied">0</strong></div>
+                <div class="legend-item"><span class="legend-dot available"></span> Available Rooms <strong id="legendAvailable">0</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel dashboard-panel">
+            <div class="panel-heading">
+              <h3>Students List</h3>
+              <span class="panel-badge">Recent</span>
+            </div>
+            <ul class="student-list-preview" id="studentListPreview"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="main-section hidden" id="studentSection">
+        <h2>Student Management</h2>
+        <div class="panel">
+          <h3 id="studentFormTitle">Add New Student</h3>
+          <p id="studentFormHint" class="form-hint">Use this form to add a new student or edit one from the table below.</p>
+          <div class="form-grid">
+            <input type="hidden" id="studentId" />
+            <div class="form-field">
+              <label for="studentName">Student Name</label>
+              <input type="text" id="studentName" placeholder="Student Name" />
+            </div>
+            <div class="form-field">
+              <label for="studentIdNumber">Student ID</label>
+              <input type="text" id="studentIdNumber" placeholder="Student ID" />
+            </div>
+            <div class="form-field">
+              <label for="studentRoom">Room Number</label>
+              <input type="text" id="studentRoom" placeholder="Room Number" />
+            </div>
+            <div class="form-field">
+              <label for="studentPhone">Phone Number</label>
+              <input type="tel" id="studentPhone" placeholder="Phone Number" />
+            </div>
+            <div class="form-field">
+              <label for="studentDateJoined">Date Joined</label>
+              <input type="date" id="studentDateJoined" />
+            </div>
+            <div class="form-field">
+              <label for="studentTreatyEnd">End of Treaty</label>
+              <input type="date" id="studentTreatyEnd" />
+            </div>
+            <div class="form-field">
+              <label for="studentPhoto">Profile Picture</label>
+              <div id="photoUploadArea" class="photo-upload-area" onclick="openPhotoPicker()" ondragover="handlePhotoDragOver(event)" ondragleave="handlePhotoDragLeave(event)" ondrop="handlePhotoDrop(event)">
+                <input type="file" id="studentPhoto" accept="image/*" onchange="previewStudentPhoto(event)" hidden />
+                <div id="photoUploadContent" class="photo-upload-content">
+                  <div class="photo-upload-icon">📷</div>
+                  <p class="photo-upload-title">Click or drag a photo here</p>
+                  <p class="photo-upload-subtitle">PNG, JPG, JPEG</p>
+                </div>
+                <img id="studentPhotoPreview" class="photo-preview hidden" alt="Profile preview" />
+              </div>
+              <p class="photo-hint">Choose a clear image. It will be resized and saved automatically.</p>
+            </div>
+            <div class="form-field">
+              <label for="roomPrice">Room Price</label>
+              <input type="number" id="roomPrice" placeholder="Room Price" min="0" />
+            </div>
+            <div class="form-field">
+              <label for="amountPaid">Amount Paid</label>
+              <input type="number" id="amountPaid" placeholder="Amount Paid" min="0" />
+            </div>
+            <div class="form-field">
+              <label for="paymentStatus">Payment Status</label>
+              <select id="paymentStatus">
+                <option value="Unpaid">Unpaid</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </div>
+            <div class="form-field button-field">
+              <button class="btn btn-primary" type="button" id="studentSubmitBtn" onclick="saveStudent()">Add Student</button>
+              <button class="btn btn-secondary" type="button" onclick="resetStudentForm()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <input type="text" id="searchInput" placeholder="Search by name or room" oninput="searchStudent()" />
+          <div class="table-wrap">
+            <p class="form-hint">Click Edit Student next to any registered student to update their Student ID, phone number, room, and payment details.</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Room</th>
+                  <th>Joined</th>
+                  <th>Treaty Ends</th>
+                  <th>Status</th>
+                  <th>Paid</th>
+                  <th>Balance</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="studentList"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="main-section hidden" id="roomSection">
+        <h2>Room Management</h2>
+        <div class="panel">
+          <div class="room-grid" id="roomGrid"></div>
+        </div>
+      </section>
+
+      <section class="main-section hidden" id="paymentSection">
+        <h2>Payment System</h2>
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Student</th>
+                  <th>Phone</th>
+                  <th>Room</th>
+                  <th>Status</th>
+                  <th>Amount Paid</th>
+                  <th>Balance</th>
+                  <th>History</th>
+                </tr>
+              </thead>
+              <tbody id="paymentTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="main-section hidden" id="reportsSection">
+        <h2>Reports</h2>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="reportSearchInput">Search Student</label>
+              <input type="text" id="reportSearchInput" placeholder="Search by name or student ID" oninput="filterReportStudents()" />
+            </div>
+            <div class="form-field">
+              <label for="reportStudentSelect">Select Student</label>
+              <select id="reportStudentSelect" onchange="generateStudentReport()">
+                <option value="">Choose a student</option>
+              </select>
+            </div>
+            <div class="form-field button-field">
+              <button class="btn btn-primary" type="button" onclick="printStudentPass()">Print Receipt</button>
+              <button class="btn btn-secondary" type="button" onclick="downloadStudentPass()">Download PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="stats-grid" id="monthlyReportStats"></div>
+        </div>
+
+        <div class="panel">
+          <div id="studentReportCard" class="report-card"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
